@@ -1,7 +1,20 @@
 import sys
 from datetime import datetime
 
-def add_income(Transaction):
+
+
+def income_id():
+    income_id.calls += 1
+    return income_id.calls
+
+def expense_id():
+    expense_id.calls += 1
+    return expense_id.calls
+
+income_id.calls=0
+expense_id.calls=0
+
+def add_income(Income):
     try:
         income=int(input("\nEnter your income : "))
         category=input("\nEnter type of income : ")
@@ -11,28 +24,59 @@ def add_income(Transaction):
     else:
         user_date = input("Enter date (YYYY-MM-DD): ")
         try:
-            date = datetime.strptime(user_date, "%Y-%m-%d").date()
+            income_date = datetime.strptime(user_date, "%Y-%m-%d").date()
         except ValueError:
-                print("Invalid date!")
+            print("Invalid date!")
         else:
+
             Transactions={
-                "Income":income,
-                "Category":category,
+                "Id":income_id(),
+                "Type":category,
+                "Amount":income,
                 "Description":description,
-                "Date":date
+                "Date":income_date
             }
-            Transaction.append(Transactions)
+            Income.append(Transactions)
             print("Income details successfully added!")
 
-def add_expense():
-    ...
+def add_expense(Expense):
+    available_expenses=["Food","Accomodation","Entertainment","Utilities","Transportation","Healthcare","Other"]
+    expense_des=input("\nChoose the Expense :\n-Food\n-Accomodation\n-Entertainment\n-Utilities\n-Transportation\n-Healthcare\n-Other\n : ").lower().capitalize()
+    if not expense_des in available_expenses:
+        print("Please choose from the following expense only") 
+        return
+    else:
+        try:
+            amount=int(input("\nEnter the Expense amount : "))
+            description=input("\nEnter Description : ")
+        except ValueError:
+            print("Please enter correct values only!!")
+        else:
+            user_date = input("Enter date (YYYY-MM-DD): ")
+            try:
+                    expense_date = datetime.strptime(user_date, "%Y-%m-%d").date()
+            except ValueError:
+                    print("Invalid date!")
+            else:
+                expense={
+                    "Id":expense_id(),   
+                    "Type":expense_des,
+                    "Amount":amount,
+                    "Description":description,
+                    "Date":expense_date
+                }
+                Expense.append(expense)
+                print("\nExpense successfully added!")
 
 def add_Expenditure():
     ...
 
-def view_balance(Transaction):
-    for tran in Transaction:
-        print(tran)
+def view_balance(Transaction,Expense):
+    for transaction in Transaction:
+        print(transaction)
+
+    for expense in Expense:
+        print(expense)
     
 
 def show_summary():
@@ -46,6 +90,8 @@ def delete_transcation():
 
 def main():
     Transaction=[]
+    Income=[]
+    Expense=[]
     while True:
         print("\n\n================================================" \
         "\n" \
@@ -57,17 +103,15 @@ def main():
         "\n" \
         "2. Add Expense" \
         "\n" \
-        "3. Add Expenditure" \
+        "3. View Balance" \
         "\n" \
-        "4. View Balance" \
+        "4. Expense Summary" \
         "\n" \
-        "5. Expense Summary" \
+        "5. Monthly Record" \
         "\n" \
-        "6. Monthly Record" \
+        "6. Delete Transaction" \
         "\n" \
-        "7. Delete Transaction" \
-        "\n" \
-        "8. Exit")
+        "7. Exit")
         try:
             user_choice=int(input("\nChose an option : "))
         except ValueError:
@@ -75,23 +119,21 @@ def main():
         else:     
             match user_choice:
                     case 1:
-                        add_income(Transaction)
+                        add_income(Income)
                     case 2:
-                        ...
+                        add_expense(Expense)
                     case 3:
-                        ...
+                        view_balance(Transaction,Expense)
                     case 4:
-                        view_balance(Transaction)
+                        ...
                     case 5:
                         ...
                     case 6:
                         ...
                     case 7:
-                        ...
-                    case 8:
                         sys.exit(0)
                     case _:
-                        print("Please enter numbers 1-8 only !!")
+                        print("Please enter numbers 1-7 only !!")
 
 
 if __name__=="__main__":
