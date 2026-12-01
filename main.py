@@ -1,28 +1,33 @@
+from email.policy import default
 import sys
 from datetime import datetime
 
 
+def next_id(transaction):
+    return max((t["Id"]for t in transaction),default=0)+1
 
-def income_id():
-    income_id.calls += 1
-    return income_id.calls
+# def income_id():
+#     income_id.calls += 1
+#     return income_id.calls
 
-def expense_id():
-    expense_id.calls += 1
-    return expense_id.calls
+# def expense_id():
+#     expense_id.calls += 1
+#     return expense_id.calls
 
-income_id.calls=0
-expense_id.calls=0
+# income_id.calls=0
+# expense_id.calls=0
 
 def add_income(Income):
     try:
         income=int(input("\nEnter your income : "))
-        category=input("\nEnter type of income : ")
-        description=input("\nEnter Description : ")
+        if income<0:
+            print("Can't insert negative values!!")
+            return
     except ValueError:
         print("Please enter integers only!!")
     else:
-        user_date = input("Enter date (YYYY-MM-DD): ")
+        category=input("\nEnter type of income : ")
+        user_date = input("\nEnter date (YYYY-MM-DD): ")
         try:
             income_date = datetime.strptime(user_date, "%Y-%m-%d").date()
         except ValueError:
@@ -30,39 +35,38 @@ def add_income(Income):
         else:
 
             Transactions={
-                "Id":income_id(),
+                "Id":next_id(Income),
                 "Type":category,
                 "Amount":income,
-                "Description":description,
+                "Kind": "Income",
                 "Date":income_date
             }
             Income.append(Transactions)
             print("Income details successfully added!")
 
 def add_expense(Expense):
-    available_expenses=["Food","Accomodation","Entertainment","Utilities","Transportation","Healthcare","Other"]
-    expense_des=input("\nChoose the Expense :\n-Food\n-Accomodation\n-Entertainment\n-Utilities\n-Transportation\n-Healthcare\n-Other\n : ").lower().capitalize()
+    available_expenses=["Food","Accomodation","Entertainment","Utilities","Transportation","Healthcare","Others"]
+    expense_des=input("\nChoose the Expense :\n-Food\n-Accomodation\n-Entertainment\n-Utilities\n-Transportation\n-Healthcare\n-Others\n : ").lower().capitalize()
     if not expense_des in available_expenses:
-        print("Please choose from the following expense only") 
+        print("\nPlease choose from the following expense only") 
         return
     else:
         try:
             amount=int(input("\nEnter the Expense amount : "))
-            description=input("\nEnter Description : ")
         except ValueError:
             print("Please enter correct values only!!")
         else:
-            user_date = input("Enter date (YYYY-MM-DD): ")
+            user_date = input("\nEnter date (YYYY-MM-DD): ")
             try:
                     expense_date = datetime.strptime(user_date, "%Y-%m-%d").date()
             except ValueError:
                     print("Invalid date!")
             else:
                 expense={
-                    "Id":expense_id(),   
+                    "Id":next_id(Expense),
                     "Type":expense_des,
                     "Amount":amount,
-                    "Description":description,
+                    "Kind":"Expense",
                     "Date":expense_date
                 }
                 Expense.append(expense)
@@ -71,13 +75,9 @@ def add_expense(Expense):
 def add_Expenditure():
     ...
 
-def view_balance(Transaction,Expense):
+def view_balance(Transaction):
     for transaction in Transaction:
         print(transaction)
-
-    for expense in Expense:
-        print(expense)
-    
 
 def show_summary():
     ...
@@ -90,8 +90,6 @@ def delete_transcation():
 
 def main():
     Transaction=[]
-    Income=[]
-    Expense=[]
     while True:
         print("\n\n================================================" \
         "\n" \
@@ -119,11 +117,11 @@ def main():
         else:     
             match user_choice:
                     case 1:
-                        add_income(Income)
+                        add_income(Transaction)
                     case 2:
-                        add_expense(Expense)
+                        add_expense(Transaction)
                     case 3:
-                        view_balance(Transaction,Expense)
+                        view_balance(Transaction)
                     case 4:
                         ...
                     case 5:
