@@ -21,17 +21,17 @@ def add_income(Income):
     try:
         income=int(input("\nEnter your income : "))
         if income<0:
-            print("Can't insert negative values!!")
+            print("\nCan't insert negative values!!")
             return
     except ValueError:
-        print("Please enter integers only!!")
+        print("\nPlease enter integers only!!")
     else:
         category=input("\nEnter type of income : ")
         user_date = input("\nEnter date (YYYY-MM-DD): ")
         try:
             income_date = datetime.strptime(user_date, "%Y-%m-%d").date()
         except ValueError:
-            print("Invalid date!")
+            print("\nInvalid date!")
         else:
 
             Transactions={
@@ -42,7 +42,7 @@ def add_income(Income):
                 "Date":income_date
             }
             Income.append(Transactions)
-            print("Income details successfully added!")
+            print("\nIncome details successfully added!")
 
 def add_expense(Expense):
     available_expenses=["Food","Accomodation","Entertainment","Utilities","Transportation","Healthcare","Others"]
@@ -53,14 +53,17 @@ def add_expense(Expense):
     else:
         try:
             amount=int(input("\nEnter the Expense amount : "))
+            if amount<0:
+                print("\nCan't insert negative values!!")
+                return
         except ValueError:
-            print("Please enter correct values only!!")
+            print("\nPlease enter correct values only!!")
         else:
             user_date = input("\nEnter date (YYYY-MM-DD): ")
             try:
                     expense_date = datetime.strptime(user_date, "%Y-%m-%d").date()
             except ValueError:
-                    print("Invalid date!")
+                    print("\nInvalid date!")
             else:
                 expense={
                     "Id":next_id(Expense),
@@ -72,12 +75,12 @@ def add_expense(Expense):
                 Expense.append(expense)
                 print("\nExpense successfully added!")
 
-def add_Expenditure():
-    ...
 
 def view_balance(Transaction):
-    for transaction in Transaction:
-        print(transaction)
+    # total_income=sum(t["Amount"] for t in Transaction if t["Kind"]=="Income")
+    # total_expense=sum(t["Amount"] for t in Transaction if t["Kind"]=="Expense")
+    #Prints available balance by subtracing total income with expense
+    print(sum(t["Amount"] for t in Transaction if t["Kind"]=="Income") - sum(t["Amount"] for t in Transaction if t["Kind"]=="Expense"))
 
 def show_summary():
     ...
@@ -85,7 +88,7 @@ def show_summary():
 def show_monthly_record():
     ...
 
-def delete_transcation():
+def delete_transaction():
     ...
 
 def main():
