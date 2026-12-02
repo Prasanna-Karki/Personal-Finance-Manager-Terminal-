@@ -1,6 +1,7 @@
 from email.policy import default
 import sys
 from datetime import datetime
+from tabulate import tabulate
 
 
 def next_id(transaction):
@@ -19,12 +20,12 @@ def next_id(transaction):
 
 def add_income(Income):
     try:
-        income=int(input("\nEnter your income : "))
+        income=float(input("\nEnter your income : "))
         if income<0:
             print("\nCan't insert negative values!!")
             return
     except ValueError:
-        print("\nPlease enter integers only!!")
+        print("\nPlease enter digits only!!")
     else:
         category=input("\nEnter type of income : ")
         user_date = input("\nEnter date (YYYY-MM-DD): ")
@@ -52,7 +53,7 @@ def add_expense(Expense):
         return
     else:
         try:
-            amount=int(input("\nEnter the Expense amount : "))
+            amount=float(input("\nEnter the Expense amount : "))
             if amount<0:
                 print("\nCan't insert negative values!!")
                 return
@@ -76,14 +77,29 @@ def add_expense(Expense):
                 print("\nExpense successfully added!")
 
 
-def view_balance(Transaction):
-    # total_income=sum(t["Amount"] for t in Transaction if t["Kind"]=="Income")
-    # total_expense=sum(t["Amount"] for t in Transaction if t["Kind"]=="Expense")
-    #Prints available balance by subtracing total income with expense
-    print(sum(t["Amount"] for t in Transaction if t["Kind"]=="Income") - sum(t["Amount"] for t in Transaction if t["Kind"]=="Expense"))
+def calc_balance(Transaction):
+    balance=sum(t["Amount"] for t in Transaction if t["Kind"]=="Income")
+    expenses=sum(t["Amount"] for t in Transaction if t["Kind"]=="Expense")
+    total_balance=balance-expenses
+    return balance,expenses,total_balance
 
+
+def view_balance(Transaction):
+    if not Transaction:
+        print("\nNo transaction found!!")
+        return
+    balance,expenses,total_balance=calc_balance(Transaction)
+    table = [
+        {"Id": t["Id"], "Date":t["Date"], "Type": t["Type"],"Kind": t["Kind"], "Amount(Rs)": t["Amount"]}
+        for t in Transaction
+    ]
+    print(tabulate(table, headers="keys"))
+    print(f"\nTotal Income{"":>30}Rs{balance:,.2f}")
+    print(f"\nTotal Expenses{"":>28}Rs{expenses:,.2f}")
+    print(f"\nTotal Balance{"":>29}Rs{total_balance:,.2f}")
 def show_summary():
     ...
+    
 
 def show_monthly_record():
     ...
