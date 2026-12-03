@@ -1,35 +1,33 @@
-from email.policy import default
 import sys
 from datetime import datetime
 from tabulate import tabulate
-
+import csv
+import os
 
 def next_id(transaction):
     return max((t["Id"]for t in transaction),default=0)+1
 
-# def income_id():
-#     income_id.calls += 1
-#     return income_id.calls
+def save_data(transactions):
 
-# def expense_id():
-#     expense_id.calls += 1
-#     return expense_id.calls
+    with open("FinalProject/Data.csv","w",newline='') as csvwriter:
+        csvwrite=csv.DictWriter(csvwriter,fieldnames=transactions[0].keys())
+        csvwrite.writeheader()
+        csvwrite.writerows(transactions)
 
-# income_id.calls=0
-# expense_id.calls=0
 
 def add_income(Income):
     try:
         income=float(input("\nEnter your income : "))
-        if income<0:
-            print("\nCan't insert negative values!!")
+        if income<=0:
+            print("\nCan't insert negative values or only Zeros!!")
             return
     except ValueError:
         print("\nPlease enter digits only!!")
     else:
-        category=input("\nEnter type of income : ")
+        category=input("\nEnter type of income : ").capitalize()
         user_date = input("\nEnter date (YYYY-MM-DD): ")
         try:
+            # strp function allows the date to to store a date in a valid format that is relevant to format indicated in the statement
             income_date = datetime.strptime(user_date, "%Y-%m-%d").date()
         except ValueError:
             print("\nInvalid date!")
@@ -37,13 +35,14 @@ def add_income(Income):
 
             Transactions={
                 "Id":next_id(Income),
-                "Type":category,
-                "Amount":income,
+                "Date":income_date,
+                "Category":category,
                 "Kind": "Income",
-                "Date":income_date
+                "Amount":income
             }
             Income.append(Transactions)
             print("\nIncome details successfully added!")
+            save_data(Income)
 
 def add_expense(Expense):
     available_expenses=["Food","Accomodation","Entertainment","Utilities","Transportation","Healthcare","Others"]
@@ -54,8 +53,8 @@ def add_expense(Expense):
     else:
         try:
             amount=float(input("\nEnter the Expense amount : "))
-            if amount<0:
-                print("\nCan't insert negative values!!")
+            if amount<=0:
+                print("\nCan't insert negative values or only Zeros!!")
                 return
         except ValueError:
             print("\nPlease enter correct values only!!")
@@ -68,20 +67,21 @@ def add_expense(Expense):
             else:
                 expense={
                     "Id":next_id(Expense),
-                    "Type":expense_des,
-                    "Amount":amount,
+                    "Date":expense_date,
+                    "Category":expense_des,
                     "Kind":"Expense",
-                    "Date":expense_date
+                    "Amount":amount
                 }
                 Expense.append(expense)
                 print("\nExpense successfully added!")
-
+                save_data(Expense)
 
 def calc_balance(Transaction):
+    #'balance' stores total sum of income and 'expenses' stores the total expense 
     balance=sum(t["Amount"] for t in Transaction if t["Kind"]=="Income")
     expenses=sum(t["Amount"] for t in Transaction if t["Kind"]=="Expense")
-    total_balance=balance-expenses
-    return balance,expenses,total_balance
+    return balance,expenses,balance-expenses
+
 
 
 def view_balance(Transaction):
@@ -89,14 +89,19 @@ def view_balance(Transaction):
         print("\nNo transaction found!!")
         return
     balance,expenses,total_balance=calc_balance(Transaction)
+    # Here 'table' stores the values of respective keys from the transaction dictionary
     table = [
-        {"Id": t["Id"], "Date":t["Date"], "Type": t["Type"],"Kind": t["Kind"], "Amount(Rs)": t["Amount"]}
+        {"Id": t["Id"], "Date":t["Date"], "Category": t["Category"],"Kind": t["Kind"], "Amount(Rs)": t["Amount"]}
         for t in Transaction
     ]
+    print("\n"*3)
+    # tabulate formats the data in tabular strucutre for better visualization
     print(tabulate(table, headers="keys"))
-    print(f"\nTotal Income{"":>30}Rs{balance:,.2f}")
-    print(f"\nTotal Expenses{"":>28}Rs{expenses:,.2f}")
-    print(f"\nTotal Balance{"":>29}Rs{total_balance:,.2f}")
+    # '>' Represents left alignment and the digits after that represents the number of spaces to move on specified alignment
+    print(f"\nTotal Income{'':>30}Rs{balance:,.2f}")
+    print(f"\nTotal Expenses{'':>28}Rs{expenses:,.2f}")
+    print(f"\nTotal Balance{'':>29}Rs{total_balance:,.2f}")
+
 def show_summary():
     ...
     
@@ -108,7 +113,17 @@ def delete_transaction():
     ...
 
 def main():
-    Transaction=[]
+    try:
+        with open("FinalProject/Data.csv","r") as file:
+            Transaction=[]
+            for row in csv.DictReader(file):
+                row["Id"]=int(row["Id"])
+                row["Date"]=datetime.strptime(row["Date"],"%Y-%m-%d").date()
+                row["Amount"]=float(row["Amount"])
+                Transaction.append(row)
+    except FileNotFoundError:
+        Transaction=[]
+        
     while True:
         print("\n\n================================================" \
         "\n" \
