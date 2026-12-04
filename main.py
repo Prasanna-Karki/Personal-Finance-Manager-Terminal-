@@ -10,7 +10,11 @@ def next_id(transaction):
 def save_data(transactions):
 
     with open("FinalProject/Data.csv","w",newline='') as csvwriter:
-        csvwrite=csv.DictWriter(csvwriter,fieldnames=transactions[0].keys())
+        try:
+            csvwrite=csv.DictWriter(csvwriter,fieldnames=transactions[0].keys())
+        except IndexError:
+            print("There is no element in transaction ist")
+            return
         csvwrite.writeheader()
         csvwrite.writerows(transactions)
 
@@ -109,8 +113,17 @@ def show_summary():
 def show_monthly_record():
     ...
 
-def delete_transaction():
-    ...
+def delete_transaction(transaction,id):
+    if id not in [t["Id"] for t in transaction]:
+        print("There is no id available")
+    else:
+
+        transaction.remove(
+                next(t for t in transaction if t["Id"]==id)
+        )
+        save_data(transaction)
+        print("\nRemoved successfully")
+
 
 def main():
     try:
@@ -161,7 +174,13 @@ def main():
                     case 5:
                         ...
                     case 6:
-                        ...
+                        try:
+                            id=int(input("\nEnter the Id of the service you want to delete : "))
+                        except ValueError:
+                            print("\nPlease enter integers only!!")
+                        else:
+                            delete_transaction(Transaction,id)
+                        
                     case 7:
                         sys.exit(0)
                     case _:
