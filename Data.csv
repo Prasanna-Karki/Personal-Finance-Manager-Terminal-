@@ -1,0 +1,5 @@
+Id,Date,Category,Kind,Amount
+2,2000-11-11,Salary,Income,20000.0
+3,2000-11-11,Food,Expense,10000.0
+4,2012-11-11,Salary,Income,30000.0
+5,2012-11-11,Others,Expense,10000.0

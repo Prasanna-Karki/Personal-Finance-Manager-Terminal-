@@ -7,18 +7,28 @@ import os
 def next_id(transaction):
     return max((t["Id"]for t in transaction),default=0)+1
 
+def check_date(value,date):
+
+    return value["Date"].year==date.year and value["Date"].month==date.month
+
+
+def calc_balance(Transaction):
+    #'balance' stores total sum of income and 'expenses' stores the total expense 
+    balance=sum(t["Amount"] for t in Transaction if t["Kind"]=="Income")
+    expenses=sum(t["Amount"] for t in Transaction if t["Kind"]=="Expense")
+    return balance,expenses,balance-expenses
+
+
 def save_data(transactions):
-
-    with open("FinalProject/Data.csv","w",newline='') as csvwriter:
-        try:
-            csvwrite=csv.DictWriter(csvwriter,fieldnames=transactions[0].keys())
-        except IndexError:
-            print("There is no element in transaction ist")
-            return
-        csvwrite.writeheader()
-        csvwrite.writerows(transactions)
+    DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Data.csv")
+    headers=["Id","Date","Category","Kind","Amount"]
+    with open(DATA_FILE,"w",newline='') as csvwriter:
+            csvwrite=csv.DictWriter(csvwriter,fieldnames=headers)
+            csvwrite.writeheader()
+            csvwrite.writerows(transactions)
 
 
+#Income!!
 def add_income(Income):
     try:
         income=float(input("\nEnter your income : "))
@@ -48,8 +58,9 @@ def add_income(Income):
             print("\nIncome details successfully added!")
             save_data(Income)
 
+#Expensee!!
 def add_expense(Expense):
-    available_expenses=["Food","Accomodation","Entertainment","Utilities","Transportation","Healthcare","Others"]
+    available_expenses=["Food","Acommodation","Entertainment","Utilities","Transportation","Healthcare","Others"]
     expense_des=input("\nChoose the Expense :\n-Food\n-Accomodation\n-Entertainment\n-Utilities\n-Transportation\n-Healthcare\n-Others\n : ").lower().capitalize()
     if not expense_des in available_expenses:
         print("\nPlease choose from the following expense only") 
@@ -80,17 +91,41 @@ def add_expense(Expense):
                 print("\nExpense successfully added!")
                 save_data(Expense)
 
-def calc_balance(Transaction):
-    #'balance' stores total sum of income and 'expenses' stores the total expense 
-    balance=sum(t["Amount"] for t in Transaction if t["Kind"]=="Income")
-    expenses=sum(t["Amount"] for t in Transaction if t["Kind"]=="Expense")
-    return balance,expenses,balance-expenses
+#Deletion!!
+def delete_transaction(transaction,id):
+    if id not in [t["Id"] for t in transaction]:
+        print("\nThere is no such ID available in the list!!")
+    else:
+
+        transaction.remove(
+                next(t for t in transaction if t["Id"]==id)
+        )
+        print(f"\nRecord with Id : {id} was successfully removed !! ")
+        save_data(transaction)
 
 
 
-def view_balance(Transaction):
+#Show yearly-monthy Data
+def show_yearly_monthly_record(transaction,date):
+    table=[]
+    for t in transaction:
+        if check_date(t,date):
+            table.append(t)
+
+    if not table:
+        print(f"\nNo records that match the date {date.year}-{date.month} was found in the list!!")
+        return
+    balance,expenses,total_balance=calc_balance(table)
+    print(f"\nThe records from {date.year}-{date.month} are : \n")
+    print(tabulate(table,headers="keys",tablefmt="rounded_grid"))
+    print(f"\nTotal Income{'':>30}Rs{balance:,.2f}")
+    print(f"\nTotal Expenses{'':>28}Rs{expenses:,.2f}")
+    print(f"\nTotal Balance{'':>29}Rs{total_balance:,.2f}")
+
+
+def view_totalrecord(Transaction):
     if not Transaction:
-        print("\nNo transaction found!!")
+        print("\nNo record found!!")
         return
     balance,expenses,total_balance=calc_balance(Transaction)
     # Here 'table' stores the values of respective keys from the transaction dictionary
@@ -100,7 +135,7 @@ def view_balance(Transaction):
     ]
     print("\n"*3)
     # tabulate formats the data in tabular strucutre for better visualization
-    print(tabulate(table, headers="keys"))
+    print(tabulate(table, headers="keys",tablefmt="rounded_grid"))
     # '>' Represents left alignment and the digits after that represents the number of spaces to move on specified alignment
     print(f"\nTotal Income{'':>30}Rs{balance:,.2f}")
     print(f"\nTotal Expenses{'':>28}Rs{expenses:,.2f}")
@@ -110,24 +145,17 @@ def show_summary():
     ...
     
 
-def show_monthly_record():
-    ...
+        
+        
+    
 
-def delete_transaction(transaction,id):
-    if id not in [t["Id"] for t in transaction]:
-        print("There is no id available")
-    else:
 
-        transaction.remove(
-                next(t for t in transaction if t["Id"]==id)
-        )
-        save_data(transaction)
-        print("\nRemoved successfully")
-
+       
 
 def main():
+    DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Data.csv")
     try:
-        with open("FinalProject/Data.csv","r") as file:
+        with open(DATA_FILE,"r") as file:
             Transaction=[]
             for row in csv.DictReader(file):
                 row["Id"]=int(row["Id"])
@@ -148,13 +176,13 @@ def main():
         "\n" \
         "2. Add Expense" \
         "\n" \
-        "3. View Balance" \
+        "3. Delete Transaction" \
         "\n" \
         "4. Expense Summary" \
         "\n" \
         "5. Monthly Record" \
         "\n" \
-        "6. Delete Transaction" \
+        "6. View Total Record" \
         "\n" \
         "7. Exit")
         try:
@@ -165,15 +193,11 @@ def main():
             match user_choice:
                     case 1:
                         add_income(Transaction)
+
                     case 2:
                         add_expense(Transaction)
+
                     case 3:
-                        view_balance(Transaction)
-                    case 4:
-                        ...
-                    case 5:
-                        ...
-                    case 6:
                         try:
                             id=int(input("\nEnter the Id of the service you want to delete : "))
                         except ValueError:
@@ -181,8 +205,24 @@ def main():
                         else:
                             delete_transaction(Transaction,id)
                         
+                    case 4:
+                        ...
+
+                    case 5:
+                        user_date = input("\nEnter the Year&Month of transaction record you want to be displayed (YYYY-MM): ")
+                        try:
+                            date = datetime.strptime(user_date, "%Y-%m").date()
+                        except ValueError:
+                            print("\nInvalid date!")
+                        else:
+                            show_yearly_monthly_record(Transaction,date)
+
+                    case 6:
+                        view_totalrecord(Transaction)
+                        
                     case 7:
                         sys.exit(0)
+
                     case _:
                         print("Please enter numbers 1-7 only !!")
 
