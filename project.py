@@ -4,6 +4,8 @@ from tabulate import tabulate
 import csv
 import os
 
+DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Data.csv")
+
 def next_id(transaction):
     return max((t["Id"]for t in transaction),default=0)+1
 
@@ -20,7 +22,6 @@ def calc_balance(Transaction):
 
 
 def save_data(transactions):
-    DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Data.csv")
     headers=["Id","Date","Category","Kind","Amount"]
     with open(DATA_FILE,"w",newline='') as csvwriter:
             csvwrite=csv.DictWriter(csvwriter,fieldnames=headers)
@@ -29,7 +30,7 @@ def save_data(transactions):
 
 
 #Income!!
-def add_income(Income):
+def add_income(transaction):
     try:
         income=float(input("\nEnter your income : "))
         if income<=0:
@@ -48,20 +49,20 @@ def add_income(Income):
         else:
 
             Transactions={
-                "Id":next_id(Income),
+                "Id":next_id(transaction),
                 "Date":income_date,
                 "Category":category,
                 "Kind": "Income",
                 "Amount":income
             }
-            Income.append(Transactions)
+            transaction.append(Transactions)
             print("\nIncome details successfully added!")
-            save_data(Income)
+            save_data(transaction)
 
 #Expensee!!
-def add_expense(Expense):
-    available_expenses=["Food","Acommodation","Entertainment","Utilities","Transportation","Healthcare","Others"]
-    expense_des=input("\nChoose the Expense :\n-Food\n-Accomodation\n-Entertainment\n-Utilities\n-Transportation\n-Healthcare\n-Others\n : ").lower().capitalize()
+def add_expense(transaction):
+    available_expenses=["Food","Accommodation","Entertainment","Utilities","Transportation","Healthcare","Others"]
+    expense_des=input("\nChoose the Expense :\n-Food\n-Accommodation\n-Entertainment\n-Utilities\n-Transportation\n-Healthcare\n-Others\n : ").lower().capitalize()
     if not expense_des in available_expenses:
         print("\nPlease choose from the following expense only") 
         return
@@ -81,15 +82,15 @@ def add_expense(Expense):
                     print("\nInvalid date!")
             else:
                 expense={
-                    "Id":next_id(Expense),
+                    "Id":next_id(transaction),
                     "Date":expense_date,
                     "Category":expense_des,
                     "Kind":"Expense",
                     "Amount":amount
                 }
-                Expense.append(expense)
+                transaction.append(expense)
                 print("\nExpense successfully added!")
-                save_data(Expense)
+                save_data(transaction)
 
 #Deletion!!
 def delete_transaction(transaction,id):
@@ -105,8 +106,12 @@ def delete_transaction(transaction,id):
 
 
 
-#Show yearly-monthy Data
+#Shows record based yearly-monthy information
 def show_yearly_monthly_record(transaction,date):
+    if not transaction:
+        print("\nNo record found!!")
+        return
+    
     table=[]
     for t in transaction:
         if check_date(t,date):
@@ -118,11 +123,12 @@ def show_yearly_monthly_record(transaction,date):
     balance,expenses,total_balance=calc_balance(table)
     print(f"\nThe records from {date.year}-{date.month} are : \n")
     print(tabulate(table,headers="keys",tablefmt="rounded_grid"))
-    print(f"\nTotal Income{'':>30}Rs{balance:,.2f}")
-    print(f"\nTotal Expenses{'':>28}Rs{expenses:,.2f}")
-    print(f"\nTotal Balance{'':>29}Rs{total_balance:,.2f}")
+    print(f"\nTotal Income{'':>30}Rs {balance:,.2f}")
+    print(f"\nTotal Expenses{'':>28}Rs {expenses:,.2f}")
+    print(f"\nTotal Balance{'':>29}Rs {total_balance:,.2f}")
 
 
+#Prints the details of all the records
 def view_totalrecord(Transaction):
     if not Transaction:
         print("\nNo record found!!")
@@ -137,23 +143,38 @@ def view_totalrecord(Transaction):
     # tabulate formats the data in tabular strucutre for better visualization
     print(tabulate(table, headers="keys",tablefmt="rounded_grid"))
     # '>' Represents left alignment and the digits after that represents the number of spaces to move on specified alignment
-    print(f"\nTotal Income{'':>30}Rs{balance:,.2f}")
-    print(f"\nTotal Expenses{'':>28}Rs{expenses:,.2f}")
-    print(f"\nTotal Balance{'':>29}Rs{total_balance:,.2f}")
+    print(f"\nTotal Income{'':>30}Rs {balance:,.2f}")
+    print(f"\nTotal Expenses{'':>28}Rs {expenses:,.2f}")
+    print(f"\nTotal Balance{'':>29}Rs {total_balance:,.2f}")
 
-def show_summary():
-    ...
+#Prints the expense summary of all total records
+def show_summary(transaction):
+    if not transaction:
+        print("\nThere is no record yet!!")
+        return
+    table=[{
+        "Category":t["Category"],
+        "Amount(Rs)":t["Amount"]}
+        for t in transaction if t["Kind"]=="Expense"
+    ]
+    if not table:
+        print("\nNo expenses yet!!")
+        return
     
-
-        
-        
-    
-
-
-       
+    print(tabulate(table,headers="keys",tablefmt="rounded_grid"))
+    expense_list=[]
+    for t in table:
+            if t["Category"] not in expense_list:
+                expense_list.append(t["Category"])
+    print(f"\nExpense Category{'':>27}Amount\n")
+    for expense in expense_list:
+        total=sum(
+            t['Amount'] for t in transaction 
+            if t['Category']==expense and t["Kind"]=="Expense")
+        print(f"{expense:<20}{'':>20}Rs {total:,.2f}")
+      
 
 def main():
-    DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Data.csv")
     try:
         with open(DATA_FILE,"r") as file:
             Transaction=[]
@@ -206,7 +227,7 @@ def main():
                             delete_transaction(Transaction,id)
                         
                     case 4:
-                        ...
+                        show_summary(Transaction)
 
                     case 5:
                         user_date = input("\nEnter the Year&Month of transaction record you want to be displayed (YYYY-MM): ")
